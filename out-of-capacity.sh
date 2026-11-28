@@ -1,15 +1,10 @@
 #!/usr/bin/env bash
 
-TERMINATE=0;
-
-function abort {
-  TERMINATE=1;
-}
-
-trap abort 0 1 2 3 6 9 15;
-
-# Retry until succeed.
-while true; do
-  terraform apply -no-color -auto-approve # 1> /dev/null;
-  if [[ $? -eq 0 || $TERMINATE -eq 1 ]]; then break; fi;
-done;
+n=0
+until [ "$n" -ge 10080 ]
+do
+terraform apply -auto-approve && break
+n=$((n+1))
+echo "Retry Attempt — $n"
+sleep 60
+done
