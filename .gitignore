@@ -19,13 +19,16 @@ override.tf.json
 *_override.tf
 *_override.tf.json
 
-# Ignore terraform plan files
+# Ignore plan files
 *.tfplan
+*.tofuplan
 *.plan
 
 # Ignore CLI config files
 .terraformrc
 terraform.rc
+.tofurc
+tofu.rc
 
 # Lock file (decida se quer versionar)
 # Recomenda-se COMMITAR para manter versões consistentes de providers

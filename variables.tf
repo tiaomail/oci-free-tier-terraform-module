@@ -87,7 +87,9 @@ variable "public_ip" {
 }
 
 variable "num_instances" {
-  default = "1"
+  default     = 1
+  description = "Number of instances to create"
+  type        = number
 }
 
 variable "availability_domain" {
@@ -121,8 +123,8 @@ variable "instance_source_type" {
 }
 
 variable "boot_volume_size_in_gbs" {
-  default     = "200"
-  description = "Bott volume size in GBs"
+  default     = 200
+  description = "Boot volume size in GBs"
   type        = number
 }
 

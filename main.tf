@@ -7,10 +7,16 @@ provider "oci" {
 }
 
 terraform {
+  required_version = ">= 1.6.0"
+
   required_providers {
     oci = {
       source  = "oracle/oci"
       version = ">= 6.32.0"
+    }
+    null = {
+      source  = "hashicorp/null"
+      version = ">= 3.2.0"
     }
   }
 }
@@ -42,7 +48,7 @@ resource "oci_core_instance" "atlas_instance" {
     assign_public_ip          = true
     assign_private_dns_record = true
     assign_ipv6ip             = true
-    hostname_label = format("%s${count.index}", lower(replace(var.instance_name, "/\\s/", "")))
+    hostname_label            = format("%s${count.index}", lower(replace(var.instance_name, "/\\s/", "")))
   }
 
   source_details {
@@ -85,19 +91,19 @@ data "oci_core_instance_devices" "atlas_instance_devices" {
 }
 
 output "instance_private_ips" {
-  value = [oci_core_instance.atlas_instance.*.private_ip]
+  value = oci_core_instance.atlas_instance[*].private_ip
 }
 
 output "instance_public_ips" {
-  value = [oci_core_instance.atlas_instance.*.public_ip]
+  value = oci_core_instance.atlas_instance[*].public_ip
 }
 
 # output "instance_public_ipv6s" {
-#   value = [oci_core_instance.atlas_instance.*.instance_public_ipv6s]
+#   value = oci_core_instance.atlas_instance[*].ipv6_address
 # }
 
 output "boot_volume_ids" {
-  value = [oci_core_instance.atlas_instance.*.boot_volume_id]
+  value = oci_core_instance.atlas_instance[*].boot_volume_id
 }
 
 # output "instance_devices" {
@@ -200,10 +206,10 @@ resource "null_resource" "remote-exec" {
   count = var.auto_iptables ? var.num_instances : 0
 
   connection {
-    agent       = true
-    timeout     = "30m"
-    host        = element(oci_core_instance.atlas_instance.*.public_ip, count.index)
-    user        = "ubuntu"
+    agent   = true
+    timeout = "30m"
+    host    = oci_core_instance.atlas_instance[count.index].public_ip
+    user    = "ubuntu"
     #private_key = file(var.ssh_private_key)
   }
 
