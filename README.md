@@ -2,7 +2,25 @@
 
 > **Forked from:** [anotherglitchinthematrix/oci-free-tier-terraform-module](https://github.com/anotherglitchinthematrix/oci-free-tier-terraform-module)
 
-Personalized compute instance deployment configuration for Oracle Cloud Infrastructure provider.
+Personalized compute instance deployment configuration for Oracle Cloud Infrastructure provider, adapted for **OpenTofu** (`>= 1.11.0`, pinned to `1.13.10` in `.opentofu-version` for `tenv`).
+
+## Quick Start (OpenTofu)
+
+1. Copy the example variables file and fill in your OCI credentials:
+
+```bash
+cp terraform.tfvars.example terraform.tfvars
+```
+
+2. Initialize and apply with OpenTofu:
+
+```bash
+tofu init
+tofu plan
+tofu apply
+```
+
+> **Migrating from Terraform:** If you already have an existing `.terraform.lock.hcl` or local state created with Terraform, run `tofu init -upgrade` to refresh the provider lockfile against `registry.opentofu.org`.
 
 ### Always Free Tier Limitations [(source)](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm#freetier_topic_Always_Free_Resources_Infrastructure)
 
@@ -31,7 +49,7 @@ instance_shape_config_memory_in_gbs = 6
 
 ## Helper script `out-of-capacity.sh`
 
-Out of capacity is a common error when trying to create an instance in OCI provider using the Always Free tier, this little helper script will try to apply the terraform plan until it succeeds.
+Out of capacity is a common error when trying to create an instance in OCI provider using the Always Free tier, this little helper script will try to apply the OpenTofu plan until it succeeds.
 
 ### Suggestion
 
@@ -47,35 +65,45 @@ This is a piece of sensitive information that **should not** be version controll
 # main_override.tf
 terraform {
   backend "s3" {
-    bucket                      = "<Bucket>"
-    key                         = "<Key/PathOnBucket>"
-    region                      = "<Region>"
-    endpoint                    = "https://<Namespace>.compat.objectstorage.<Region>.oraclecloud.com"
-    access_key                  = "<AccessKey>"
-    secret_key                  = "<SecretKey>"
+    bucket = "<Bucket>"
+    key    = "<Key/PathOnBucket>"
+    region = "<Region>"
+
+    endpoints = {
+      s3 = "https://<Namespace>.compat.objectstorage.<Region>.oraclecloud.com"
+    }
+
+    access_key = "<AccessKey>"
+    secret_key = "<SecretKey>"
+
     skip_region_validation      = true
     skip_credentials_validation = true
     skip_metadata_api_check     = true
-    force_path_style            = true
+    skip_requesting_account_id  = true
+    skip_s3_checksum            = true
+    use_path_style              = true
   }
 }
 ```
 
-After the change, init once again to reflect the backend change, it should be prompt a dialog to migrate the old state file to S3 backend.
+After the change, init once again to reflect the backend change, it should prompt a dialog to migrate the old state file to S3 backend.
 
 ```bash
-$ terraform init
-$ terraform apply -auto-approve
-````
+$ tofu init -migrate-state
+$ tofu apply -auto-approve
+```
 
-## Allow Inbound Traffic
+## Allow Inbound Traffic & Bootstrap (`cloud-init`)
 
-To allow inbound traffic from anywhere you have to delete an INPUT REJECT rule from the iptables. If you choose to do these steps automatically, a remote-exec step is configured to handle this process if you set `auto_iptables` and `ssh_private_key` variables under the `terraform.tfvars`.
+To allow inbound traffic from anywhere you have to delete the default `INPUT`/`FORWARD` REJECT rules from `iptables`. If you enable `auto_iptables = true` in `terraform.tfvars`, a `cloud-init` (`user_data`) script runs automatically on first boot to:
+
+- Back up and update `iptables` rules
+- Upgrade Ubuntu packages and install `iputils-ping`, `bind9-dnsutils`, `htop`, and `iperf3`
+- Install official Docker Engine (`docker-ce`) and Docker Compose plugin from Docker's apt repository
 
 ### Automatic execution
-```bash
-auto_iptables   = true
-ssh_private_key = "~/.ssh/id_rsa"
+```hcl
+auto_iptables = true
 ```
 
 ### Manual execution
