@@ -15,11 +15,12 @@ compartment_ocid = "<compartment OCID>"
 num_instances                       = 1
 availability_domain                 = 3
 instance_name                       = "Atlas"
-instance_state                      = "RUNNING"
 instance_shape                      = "VM.Standard.A1.Flex"
 instance_ocpus                      = 4
 instance_shape_config_memory_in_gbs = 24
 boot_volume_size_in_gbs             = 200
+operating_system                    = "Canonical Ubuntu"
+operating_system_version            = "24.04 Minimal aarch64"
 
 # budget alert parameters
 
@@ -33,7 +34,6 @@ ssh_public_keys = <<EOT
 <ssh_public_key_3>
 EOT
 
-# Auto configure iptables to allow inbound traffic
+# Auto configure iptables, base packages, and Docker Engine via cloud-init
 
-auto_iptables   = false
-ssh_private_key = "<path to the private key one of the public keys you have provided>"
+auto_iptables = false

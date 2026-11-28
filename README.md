@@ -2,7 +2,7 @@
 
 > **Forked from:** [anotherglitchinthematrix/oci-free-tier-terraform-module](https://github.com/anotherglitchinthematrix/oci-free-tier-terraform-module)
 
-Personalized compute instance deployment configuration for Oracle Cloud Infrastructure provider, adapted for **OpenTofu** (`>= 1.6.0`).
+Personalized compute instance deployment configuration for Oracle Cloud Infrastructure provider, adapted for **OpenTofu** (`>= 1.11.0`, pinned to `1.13.10` in `.opentofu-version` for `tenv`).
 
 ## Quick Start (OpenTofu)
 
@@ -93,14 +93,17 @@ $ tofu init -migrate-state
 $ tofu apply -auto-approve
 ```
 
-## Allow Inbound Traffic
+## Allow Inbound Traffic & Bootstrap (`cloud-init`)
 
-To allow inbound traffic from anywhere you have to delete an INPUT REJECT rule from the iptables. If you choose to do these steps automatically, a remote-exec step is configured to handle this process if you set `auto_iptables` and `ssh_private_key` variables under the `terraform.tfvars`.
+To allow inbound traffic from anywhere you have to delete the default `INPUT`/`FORWARD` REJECT rules from `iptables`. If you enable `auto_iptables = true` in `terraform.tfvars`, a `cloud-init` (`user_data`) script runs automatically on first boot to:
+
+- Back up and update `iptables` rules
+- Upgrade Ubuntu packages and install `iputils-ping`, `bind9-dnsutils`, `htop`, and `iperf3`
+- Install official Docker Engine (`docker-ce`) and Docker Compose plugin from Docker's apt repository
 
 ### Automatic execution
-```bash
-auto_iptables   = true
-ssh_private_key = "~/.ssh/id_rsa"
+```hcl
+auto_iptables = true
 ```
 
 ### Manual execution

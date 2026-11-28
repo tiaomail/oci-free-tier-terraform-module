@@ -33,7 +33,7 @@ resource "oci_budget_alert_rule" "budget_alert" {
   budget_id      = oci_budget_budget.monthly_budget.id
   display_name   = "alert"
   type           = "ACTUAL"
-  threshold      = 10 # Alerta quando 90% do orçamento for atingido
+  threshold      = 90 # Alerta quando 90% do orçamento for atingido
   threshold_type = "PERCENTAGE"
   message        = "Seu orçamento está em 90% da capacidade."
   recipients     = var.email
