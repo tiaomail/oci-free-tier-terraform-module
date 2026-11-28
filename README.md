@@ -1,5 +1,7 @@
 # OCI-FREE-TIER-TERRAFORM-MODULE
 
+> **Forked from:** [anotherglitchinthematrix/oci-free-tier-terraform-module](https://github.com/anotherglitchinthematrix/oci-free-tier-terraform-module)
+
 Personalized compute instance deployment configuration for Oracle Cloud Infrastructure provider.
 
 ### Always Free Tier Limitations [(source)](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm#freetier_topic_Always_Free_Resources_Infrastructure)
